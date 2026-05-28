@@ -1,0 +1,36 @@
+<div class="screen" id="screen-signup">
+  <div class="auth-wrap">
+    <div class="auth-box">
+      <div class="auth-logo">
+        <div class="auth-logo-icon">
+          <svg viewBox="0 0 18 18" fill="none" width="16"><path d="M9 1.5L2 5.5v5c0 3.5 3 6.2 7 7 4-0.8 7-3.5 7-7v-5L9 1.5z" stroke="#00c8f0" stroke-width="1.4"/><path d="M6 9l2 2 4-4" stroke="#00c8f0" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </div>
+        <span class="auth-logo-name">FRAUDSHIELD</span>
+      </div>
+      <div class="auth-step-dots">
+        <div class="step-dot active"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+      </div>
+      <div class="auth-title">Create your account</div>
+      <div class="auth-sub">Step 1 of 3 — Account details</div>
+
+      <div class="error-msg" id="signup-err">Please fill in all fields correctly.</div>
+
+      <div id="signup-form-fields">
+        <div class="field"><label>FULL NAME</label><input type="text" id="su-name" placeholder="e.g. Arjun Sharma" autocomplete="name"></div>
+        <div class="field"><label>EMAIL ADDRESS</label><input type="email" id="su-email" placeholder="you@example.com" autocomplete="email"></div>
+        <div class="field"><label>PASSWORD</label><input type="password" id="su-pass" placeholder="Min. 8 characters" autocomplete="new-password"></div>
+        <div class="field"><label>CONFIRM PASSWORD</label><input type="password" id="su-pass2" placeholder="Repeat password" autocomplete="new-password"></div>
+        <button class="auth-btn" id="send-code-btn" onclick="handleSendCodeClick()">SEND VERIFICATION CODE</button>
+      </div>
+
+      <div id="otp-section" style="display:none; margin-top: 10px;">
+        <div class="field"><label>ENTER 6-DIGIT OTP</label><input type="text" id="otp-input" placeholder="123456" maxlength="6"></div>
+        <button class="auth-btn" onclick="handleVerifyClick()">VERIFY OTP & CONTINUE</button>
+      </div>
+
+      <div class="auth-link">Already have an account? <a onclick="showLogin()">Sign in</a></div>
+    </div>
+  </div>
+</div>

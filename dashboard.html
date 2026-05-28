@@ -1,0 +1,239 @@
+<div class="screen" id="screen-dashboard">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="tb-logo-icon">
+        <svg viewBox="0 0 18 18" fill="none" width="14"><path d="M9 1.5L2 5.5v5c0 3.5 3 6.2 7 7 4-0.8 7-3.5 7-7v-5L9 1.5z" stroke="#00c8f0" stroke-width="1.4"/><path d="M6 9l2 2 4-4" stroke="#00c8f0" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </div>
+      <span class="tb-logo-name">FRAUDSHIELD</span>
+    </div>
+    <div class="topbar-right">
+      <div style="display:flex;align-items:center;gap:6px">
+        <div class="pulse"></div>
+        <span class="live-txt" id="liveLabel">MONITORING ACTIVE</span>
+      </div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--txt3)" id="clockEl"></div>
+      <div class="user-pill" id="userPill">
+        <div class="user-avatar" id="userInitials">A</div>
+        <span id="userFirstName">User</span>
+      </div>
+      <button class="logout-btn" onclick="logout()">LOGOUT</button>
+    </div>
+  </div>
+
+  <div class="dash-body">
+    <div class="card-strip">
+      <div class="card-strip-left">
+        <div class="mini-card">
+          <svg width="22" height="14" viewBox="0 0 22 14" fill="none"><rect x="1" y="1" width="20" height="12" rx="2" stroke="#1e3a5c" stroke-width=".8"/><rect x="1" y="4" width="20" height="3" fill="#1e3a5c"/><rect x="3" y="9" width="5" height="2" rx="1" fill="#254a74"/></svg>
+        </div>
+        <div>
+          <div style="font-family:var(--mono);font-size:12px;color:var(--txt)" id="strip-cardnum">•••• •••• •••• ••••</div>
+          <div style="font-family:var(--mono);font-size:10px;color:var(--txt3)" id="strip-holder">Cardholder</div>
+        </div>
+      </div>
+      <div class="card-strip-right">
+        <div class="strip-stat"><div class="strip-stat-n" style="color:var(--green)" id="strip-safe">0</div><div class="strip-stat-l">SAFE</div></div>
+        <div class="strip-stat"><div class="strip-stat-n" style="color:var(--amber)" id="strip-warn">0</div><div class="strip-stat-l">WARNINGS</div></div>
+        <div class="strip-stat"><div class="strip-stat-n" style="color:var(--red)" id="strip-fraud">0</div><div class="strip-stat-l">FRAUD</div></div>
+        <div style="font-family:var(--mono);font-size:9px;color:var(--txt3);border-left:1px solid var(--b1);padding-left:16px" id="strip-city">Bengaluru, IN</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab on" onclick="switchTab('monitor',this)">LIVE MONITOR</button>
+      <button class="tab" onclick="switchTab('manual',this)">MANUAL CHECK</button>
+      <button class="tab" onclick="switchTab('alerts',this)">ALERT LOG</button>
+      <button class="tab" onclick="switchTab('mycard',this)">MY CARD</button>
+      <button class="tab" onclick="switchTab('settings',this)">SETTINGS</button>
+    </div>
+
+    <div class="page on" id="tab-monitor">
+      <div class="stat-grid">
+        <div class="stat"><div class="stat-n" style="color:var(--cyan)" id="s-total">0</div><div class="stat-l">Transactions Checked</div></div>
+        <div class="stat"><div class="stat-n" style="color:var(--red)"   id="s-fraud">0</div><div class="stat-l">Fraud Alerts</div></div>
+        <div class="stat"><div class="stat-n" style="color:var(--amber)" id="s-warn">0</div><div class="stat-l">Warnings</div></div>
+        <div class="stat"><div class="stat-n" style="color:var(--green)" id="s-safe">0</div><div class="stat-l">Safe</div></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-hd">Geographic Anomaly Map</div>
+          <div class="geo-map" id="geoMap">
+            <div class="map-grid"></div>
+            <svg id="mapSvg" style="width:100%;height:100%;position:absolute;inset:0;pointer-events:none"></svg>
+          </div>
+          <div style="margin-top:10px">
+            <div class="profile-row"><span class="profile-key">HOME</span><span class="profile-val" id="homeLocLabel">—</span></div>
+            <div class="profile-row"><span class="profile-key">LAST TRANSACTION</span><span class="profile-val" id="lastLocLabel">—</span></div>
+            <div class="profile-row"><span class="profile-key">DISTANCE</span><span class="profile-val" id="lastDistLabel">—</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd">Live Transaction Feed</div>
+          <div class="txn-hdr"><span>TIME</span><span>MERCHANT</span><span>AMOUNT</span><span>LOCATION</span><span>RISK</span><span>STATUS</span></div>
+          <div class="feed" id="txnFeed"><div class="empty-state" id="feedEmpty">Monitoring your card…</div></div>
+        </div>
+      </div>
+      <div class="card" id="lastAlertCard" style="display:none;margin-top:12px">
+        <div class="card-hd">Latest Alert Detail</div>
+        <div id="lastAlertContent"></div>
+      </div>
+    </div>
+
+    <div class="page" id="tab-manual">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-hd">Submit Transaction for Analysis</div>
+          <div class="form-grid">
+            <div><label style="font-family:var(--mono);font-size:10px;color:var(--txt2);display:block;margin-bottom:5px">MERCHANT</label>
+              <input type="text" id="m-merchant" placeholder="e.g. Amazon" style="width:100%;background:var(--bg3);border:1px solid var(--b1);border-radius:6px;color:var(--txt);padding:8px 10px;font-family:var(--mono);font-size:12px;outline:none"></div>
+            <div><label style="font-family:var(--mono);font-size:10px;color:var(--txt2);display:block;margin-bottom:5px">AMOUNT (USD)</label>
+              <input type="number" id="m-amount" placeholder="0.00" min="0" style="width:100%;background:var(--bg3);border:1px solid var(--b1);border-radius:6px;color:var(--txt);padding:8px 10px;font-family:var(--mono);font-size:12px;outline:none"></div>
+            <div><label style="font-family:var(--mono);font-size:10px;color:var(--txt2);display:block;margin-bottom:5px">LOCATION</label>
+              <select id="m-location" style="width:100%;background:var(--bg3);border:1px solid var(--b1);border-radius:6px;color:var(--txt);padding:8px 10px;font-family:var(--mono);font-size:12px;outline:none">
+                <option value="">— Select —</option>
+                <option value="Bengaluru,IN">Bengaluru, India</option>
+                <option value="Mumbai,IN">Mumbai, India</option>
+                <option value="Delhi,IN">Delhi, India</option>
+                <option value="London,UK">London, UK</option>
+                <option value="New York,US">New York, US</option>
+                <option value="Dubai,UAE">Dubai, UAE</option>
+                <option value="Tokyo,JP">Tokyo, Japan</option>
+                <option value="Sydney,AU">Sydney, Australia</option>
+                <option value="Moscow,RU">Moscow, Russia</option>
+                <option value="Lagos,NG">Lagos, Nigeria</option>
+              </select>
+            </div>
+            <div><label style="font-family:var(--mono);font-size:10px;color:var(--txt2);display:block;margin-bottom:5px">TIME OF DAY</label>
+              <select id="m-time" style="width:100%;background:var(--bg3);border:1px solid var(--b1);border-radius:6px;color:var(--txt);padding:8px 10px;font-family:var(--mono);font-size:12px;outline:none">
+                <option>Morning (6–11am)</option><option>Afternoon (12–5pm)</option>
+                <option>Evening (6–10pm)</option><option>Night (11pm–5am)</option>
+              </select>
+            </div>
+          </div>
+          <div class="section-sep">SVM Risk Features</div>
+          <div class="form-grid">
+            <div><label style="font-family:var(--mono);font-size:10px;color:var(--txt2);display:block;margin-bottom:5px">V14 (try −8 for fraud)</label><input type="number" id="m-v14" value="0" step="0.1" style="width:100%;background:var(--bg3);border:1px solid var(--b1);border-radius:6px;color:var(--txt);padding:8px 10px;font-family:var(--mono);font-size:12px;outline:none"></div>
+            <div><label style="font-family:var(--mono);font-size:10px;color:var(--txt2);display:block;margin-bottom:5px">V17 (try −7 for fraud)</label><input type="number" id="m-v17" value="0" step="0.1" style="width:100%;background:var(--bg3);border:1px solid var(--b1);border-radius:6px;color:var(--txt);padding:8px 10px;font-family:var(--mono);font-size:12px;outline:none"></div>
+            <div><label style="font-family:var(--mono);font-size:10px;color:var(--txt2);display:block;margin-bottom:5px">V1</label><input type="number" id="m-v1" value="0" step="0.1" style="width:100%;background:var(--bg3);border:1px solid var(--b1);border-radius:6px;color:var(--txt);padding:8px 10px;font-family:var(--mono);font-size:12px;outline:none"></div>
+            <div><label style="font-family:var(--mono);font-size:10px;color:var(--txt2);display:block;margin-bottom:5px">V3</label><input type="number" id="m-v3" value="0" step="0.1" style="width:100%;background:var(--bg3);border:1px solid var(--b1);border-radius:6px;color:var(--txt);padding:8px 10px;font-family:var(--mono);font-size:12px;outline:none"></div>
+          </div>
+          <button class="dash-btn" onclick="runManual()">ANALYZE TRANSACTION</button>
+        </div>
+        <div class="card"><div class="card-hd">Analysis Result</div><div id="manualResult"><div class="empty-state">Submit a transaction to see analysis.</div></div></div>
+      </div>
+    </div>
+
+    <div class="page" id="tab-alerts">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-hd">Alert History <span style="font-size:9px;color:var(--txt3)" id="logCount">(0)</span></div>
+          <div class="alert-log" id="alertLog"><div class="empty-state">No alerts yet.</div></div>
+        </div>
+        <div class="card">
+          <div class="card-hd">Breakdown by Trigger</div>
+          <div style="position:relative;height:170px;margin-bottom:14px"><canvas id="alertChart"></canvas></div>
+          <div class="profile-row"><span class="profile-key" style="color:var(--purple)">GEO ANOMALY</span><span class="profile-val" id="cnt-geo">0</span></div>
+          <div class="profile-row"><span class="profile-key" style="color:var(--amber)">AMOUNT SPIKE</span><span class="profile-val" id="cnt-amt">0</span></div>
+          <div class="profile-row"><span class="profile-key" style="color:var(--red)">ABNORMAL BEHAVIOUR</span><span class="profile-val" id="cnt-beh">0</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="tab-mycard">
+      <div class="two-col">
+        <div>
+          <div class="big-card">
+            <div class="big-card-brand">FRAUDSHIELD</div>
+            <div class="big-card-chip"></div>
+            <div class="big-card-num" id="mc-num">•••• •••• •••• ••••</div>
+            <div class="big-card-bottom">
+              <div>
+                <div class="big-card-lbl">CARD HOLDER</div>
+                <div class="big-card-val" id="mc-name">—</div>
+              </div>
+              <div>
+                <div class="big-card-lbl" style="text-align:right">EXPIRES</div>
+                <div class="big-card-val" id="mc-exp">—</div>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:16px">
+            <div class="card">
+              <div class="card-hd">Card Details</div>
+              <div class="profile-row"><span class="profile-key">CARD NUMBER</span><span class="profile-val" id="cd-detail-num">—</span></div>
+              <div class="profile-row"><span class="profile-key">CARDHOLDER</span><span class="profile-val" id="cd-detail-name">—</span></div>
+              <div class="profile-row"><span class="profile-key">EXPIRY</span><span class="profile-val" id="cd-detail-exp">—</span></div>
+              <div class="profile-row"><span class="profile-key">CVV</span><span class="profile-val" style="color:var(--txt3)">••• (not stored)</span></div>
+              <div class="profile-row"><span class="profile-key">HOME CITY</span><span class="profile-val" id="cd-detail-city">—</span></div>
+              <div class="profile-row" style="border:none"><span class="profile-key">MONTHLY SPEND</span><span class="profile-val" id="cd-detail-spend">—</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd">Monthly Spending Overview</div>
+          <div class="spend-chart-wrap"><canvas id="spendChart"></canvas></div>
+          <div style="margin-top:16px">
+            <div class="card-hd">Protection Status</div>
+            <div class="profile-row"><span class="profile-key">MONITORING</span><span class="profile-val" style="color:var(--green)">ACTIVE</span></div>
+            <div class="profile-row"><span class="profile-key">GEO DETECTION</span><span class="profile-val" style="color:var(--green)">ENABLED</span></div>
+            <div class="profile-row"><span class="profile-key">AMOUNT ANALYSIS</span><span class="profile-val" style="color:var(--green)">ENABLED</span></div>
+            <div class="profile-row" style="border:none"><span class="profile-key">SVM MODEL</span><span class="profile-val" style="color:var(--green)">RUNNING</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="tab-settings">
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-hd">Simulation Controls <span style="font-family:var(--mono);font-size:9px;color:var(--red);background:rgba(255,45,85,.1);border:1px solid rgba(255,45,85,.25);padding:2px 8px;border-radius:4px;margin-left:6px">ADMIN ONLY</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
+          <div>
+            <div style="font-family:var(--mono);font-size:9px;color:var(--txt3);letter-spacing:.12em;margin-bottom:10px">AUTO FEED</div>
+            <div style="display:flex;align-items:center;gap:8px;cursor:pointer" onclick="toggleAuto()">
+              <div class="big-toggle-track on" id="autoTrack"></div>
+              <span class="toggle-txt on" id="autoTxt">ON</span>
+            </div>
+          </div>
+          <div>
+            <div style="font-family:var(--mono);font-size:9px;color:var(--txt3);letter-spacing:.12em;margin-bottom:10px">INTERVAL</div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <button class="ctrl-btn" onclick="changeSpeed(-1)">−</button>
+              <div style="text-align:center"><div class="ctrl-val" style="color:var(--cyan)" id="speedDisplay">3s</div><div style="font-family:var(--mono);font-size:9px;color:var(--txt3)">per txn</div></div>
+              <button class="ctrl-btn" onclick="changeSpeed(1)">+</button>
+              <span style="font-family:var(--mono);font-size:10px;color:var(--txt3)">Next: <span id="countdown" style="color:var(--cyan)">—</span>s</span>
+            </div>
+          </div>
+          <div>
+            <div style="font-family:var(--mono);font-size:9px;color:var(--txt3);letter-spacing:.12em;margin-bottom:10px">FRAUD MIX</div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <button class="ctrl-btn" onclick="changeRate(-5)" style="color:var(--txt3)">−</button>
+              <div style="text-align:center"><div class="ctrl-val" style="color:var(--red)" id="rateDisplay">20%</div><div style="font-family:var(--mono);font-size:9px;color:var(--txt3)">fraud txns</div></div>
+              <button class="ctrl-btn" onclick="changeRate(5)" style="color:var(--red)">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-hd">Alert Thresholds</div>
+          <div style="font-family:var(--mono);font-size:9px;color:var(--txt3);letter-spacing:.1em;margin-bottom:10px">AMOUNT</div>
+          <div class="threshold-row"><label>WARN above</label><input type="range" id="th-warn" min="100" max="2000" value="500" step="50" oninput="updateThresholds()"><span class="threshold-val" id="th-warn-v">$500</span></div>
+          <div class="threshold-row"><label>ALERT above</label><input type="range" id="th-alert" min="200" max="5000" value="1000" step="100" oninput="updateThresholds()"><span class="threshold-val" id="th-alert-v">$1,000</span></div>
+          <div style="font-family:var(--mono);font-size:9px;color:var(--txt3);letter-spacing:.1em;margin:14px 0 10px">BEHAVIOUR RISK</div>
+          <div class="threshold-row"><label>WARN above</label><input type="range" id="th-svm-warn" min="20" max="60" value="40" step="5" oninput="updateThresholds()"><span class="threshold-val" id="th-svm-warn-v">40%</span></div>
+          <div class="threshold-row"><label>ALERT above</label><input type="range" id="th-svm-alert" min="50" max="90" value="70" step="5" oninput="updateThresholds()"><span class="threshold-val" id="th-svm-alert-v">70%</span></div>
+          <div style="font-family:var(--mono);font-size:9px;color:var(--txt3);letter-spacing:.1em;margin:14px 0 10px">GEO DISTANCE</div>
+          <div class="threshold-row"><label>WARN beyond</label><input type="range" id="th-geo-warn" min="100" max="2000" value="500" step="100" oninput="updateThresholds()"><span class="threshold-val" id="th-geo-warn-v">500 km</span></div>
+          <div class="threshold-row"><label>ALERT beyond</label><input type="range" id="th-geo-alert" min="500" max="10000" value="2000" step="500" oninput="updateThresholds()"><span class="threshold-val" id="th-geo-alert-v">2,000 km</span></div>
+        </div>
+        <div class="card">
+          <div class="card-hd">Account Info</div>
+          <div class="profile-row"><span class="profile-key">NAME</span><span class="profile-val" id="set-name-disp">—</span></div>
+          <div class="profile-row"><span class="profile-key">EMAIL</span><span class="profile-val" id="set-email-disp">—</span></div>
+          <div class="profile-row"><span class="profile-key">HOME CITY</span><span class="profile-val" id="set-city-disp">—</span></div>
+          <div class="profile-row" style="border:none"><span class="profile-key">MONTHLY SPEND</span><span class="profile-val" id="set-spend-disp">—</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

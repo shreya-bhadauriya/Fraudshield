@@ -1,0 +1,38 @@
+<div class="screen" id="screen-profile">
+  <div class="auth-wrap">
+    <div class="auth-box">
+      <div class="auth-logo">
+        <div class="auth-logo-icon">
+          <svg viewBox="0 0 18 18" fill="none" width="16"><path d="M9 1.5L2 5.5v5c0 3.5 3 6.2 7 7 4-0.8 7-3.5 7-7v-5L9 1.5z" stroke="#00c8f0" stroke-width="1.4"/><path d="M6 9l2 2 4-4" stroke="#00c8f0" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </div>
+        <span class="auth-logo-name">FRAUDSHIELD</span>
+      </div>
+      <div class="auth-step-dots">
+        <div class="step-dot done"></div>
+        <div class="step-dot done"></div>
+        <div class="step-dot active"></div>
+      </div>
+      <div class="auth-title">Spending profile</div>
+      <div class="auth-sub">Step 3 of 3 — Helps us detect amount anomalies for your card</div>
+
+      <div class="field"><label>HOME CITY / LOCATION</label>
+        <select id="pr-city">
+          <option value="Bengaluru,IN">Bengaluru, India</option>
+          <option value="Mumbai,IN">Mumbai, India</option>
+          <option value="Delhi,IN">Delhi, India</option>
+          <option value="Chennai,IN">Chennai, India</option>
+          <option value="Hyderabad,IN">Hyderabad, India</option>
+          <option value="London,UK">London, UK</option>
+          <option value="New York,US">New York, US</option>
+          <option value="Dubai,UAE">Dubai, UAE</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>AVERAGE MONTHLY SPEND (USD)</label>
+        <input type="number" id="pr-spend" placeholder="e.g. 800" value="800" min="100">
+        <div class="field-note">Used to calculate your normal daily transaction range</div>
+      </div>
+      <button class="auth-btn" onclick="submitProfile()">START MONITORING</button>
+    </div>
+  </div>
+</div>
